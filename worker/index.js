@@ -100,6 +100,17 @@ export default {
       });
     }
 
+    // Apply a per-client usage guard before starting billable container work.
+    const clientKey = request.headers.get("CF-Connecting-IP") || "unknown";
+    const weight = url.pathname === "/api/download" ? 4 : 1;
+    const rate = await env.API_LIMITER.limit({ key: clientKey, delta: weight });
+    if (!rate.success) {
+      return Response.json(
+        { detail: "Too many requests. Please wait a minute before trying again." },
+        { status: 429, headers: { "Retry-After": "60" } },
+      );
+    }
+
     const backend = env.DOWNLOADER.getByName("primary");
     try {
       return await backend.fetch(request);
