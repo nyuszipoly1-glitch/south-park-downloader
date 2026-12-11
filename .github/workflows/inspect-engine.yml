@@ -1,0 +1,54 @@
+name: Inspect downloader engine
+
+on:
+  push:
+    branches:
+      - feature/web-downloader
+    paths:
+      - southpark-downloader-ui-main.zip
+      - .github/workflows/inspect-engine.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract original Go project
+        run: |
+          mkdir -p /tmp/southpark-source
+          unzip -q southpark-downloader-ui-main.zip -d /tmp/southpark-source
+          GO_MOD="$(find /tmp/southpark-source -name go.mod -print -quit)"
+          if [ -z "$GO_MOD" ]; then
+            echo "Could not find go.mod in uploaded archive"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$GO_MOD")" >> "$GITHUB_ENV"
+          echo "Found Go project at $(dirname "$GO_MOD")"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: /tmp/southpark-source/southpark-downloader-ui-main/go.mod
+          cache: false
+      - name: Report reusable downloader API
+        run: |
+          cd "$PROJECT_DIR"
+          echo "=== module ==="
+          head -n 8 go.mod
+          echo "=== exported South Park API ==="
+          go doc ./pkg/southpark
+          echo "=== episode lookup ==="
+          go doc ./pkg/southpark.GetEpisode || true
+          echo "=== search ==="
+          go doc ./pkg/southpark.Search || true
+          echo "=== downloader ==="
+          go doc ./pkg/southpark.Downloader || true
+          echo "=== stream functions ==="
+          go doc ./pkg/southpark.GetEpisodeStream || true
+          go doc ./pkg/southpark.DownloadEpisodeStream || true
+      - name: Compile original project packages
+        run: |
+          cd "$PROJECT_DIR"
+          go test ./pkg/... ./internal/logic/... 
