@@ -1,0 +1,16 @@
+{
+  "name": "south-park-downloader-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "wrangler types"
+  },
+  "dependencies": {
+    "@cloudflare/workers-types": "4.20261201.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  }
+}
