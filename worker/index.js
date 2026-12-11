@@ -30,9 +30,18 @@ export class DownloaderContainer extends DurableObject {
   async startAndWaitForPort() {
     const container = this.ctx.container;
     if (!container) throw new Error("Cloudflare Container binding is unavailable.");
+
+    // Durable Object-scheduled containers do not roll forward automatically.
+    // Replace a running instance when this deployment points at a new image.
+    const configuredImage = container.images.backend;
+    const runningInfo = container.running ? await container.inspect() : null;
+    if (runningInfo?.image && runningInfo.image !== configuredImage) {
+      await container.destroy("Replacing outdated downloader image");
+    }
+
     if (!container.running) {
       container.start({
-        image: container.images.backend,
+        image: configuredImage,
         instance: "basic",
         enableInternet: true,
         env: { ALLOWED_ORIGINS: FRONTEND_ORIGIN, PORT: String(PORT) },
