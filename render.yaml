@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: south-park-downloader-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    plan: free
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://nyuszipoly1-glitch.github.io
