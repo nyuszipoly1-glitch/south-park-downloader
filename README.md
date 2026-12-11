@@ -2,31 +2,35 @@
 
 A responsive website for discovering supported public video pages and downloading videos you are authorized to save.
 
-## Website
+## Live website
 
-The static frontend is published with Cloudflare Pages:
-https://south-park-downloader.pages.dev
+https://south-park-downloader-api.nyuszipoly1.workers.dev/
+
+The frontend files in `public/` and the API are served from the same Cloudflare Worker. The previous `south-park-downloader.pages.dev` Direct Upload project is not the active deployment.
 
 ## Video fetcher API
 
-The API runs on Cloudflare Workers + Containers. A Worker routes API requests to a container running the existing FastAPI + yt-dlp backend. The container image installs FFmpeg and the Python dependencies from `backend/requirements.txt`.
+The API runs on Cloudflare Workers + Containers. A Worker routes API requests to a container running the FastAPI + yt-dlp backend. The container image installs FFmpeg and the Python dependencies from `backend/requirements.txt`.
 
-### Cloudflare deployment
+Health checks:
 
-The Worker is configured in `wrangler.jsonc` and is named `south-park-downloader-api`.
+- https://south-park-downloader-api.nyuszipoly1.workers.dev/healthz
+- https://south-park-downloader-api.nyuszipoly1.workers.dev/api/health
 
-1. In the Cloudflare dashboard, open **Workers & Pages** and create a Worker connected to this GitHub repository.
-2. Select the `main` branch and set the repository root directory to `/`.
-3. Set the build command to `npm install --include=dev` and the deploy command to `npm run deploy`.
-4. Keep the Worker name as `south-park-downloader-api` (it must match `wrangler.jsonc`).
-5. Save and deploy. Workers Builds will build `backend/Dockerfile`, publish the image to Cloudflare's managed registry, and deploy the Worker and Container.
-6. Wait for the first Container to finish provisioning, then check:
-   - `https://south-park-downloader-api.nyuszipoly1.workers.dev/healthz`
-   - `https://south-park-downloader-api.nyuszipoly1.workers.dev/api/health`
+## Cloudflare deployment
 
-The API container uses the `basic` instance size (1 GiB memory, 4 GB disk), allows outbound internet access for yt-dlp, and is configured to become inactive after 10 minutes without activity. Cloudflare Workers Paid includes a limited monthly Container allowance; additional active memory, CPU, disk, Worker, Durable Object, logging, and egress usage may be billed separately. Monitor usage in the Cloudflare dashboard.
+The Worker is named `south-park-downloader-api` and configured in `wrangler.jsonc`.
 
-### Local API development
+Cloudflare Workers Builds is connected to this repository's `main` branch. Changes to `public/`, `worker/`, `backend/`, `wrangler.jsonc`, or the Node package manifests trigger a deployment using:
+
+- Build: `npm install --include=dev`
+- Deploy: `npm run deploy`
+
+Workers Builds builds `backend/Dockerfile`, publishes the image to Cloudflare's managed registry, and deploys the Worker and Container.
+
+The API container uses the `basic` instance size (1 GiB memory, 4 GB disk), allows outbound internet access for yt-dlp, and becomes inactive after 10 minutes without activity. Cloudflare Workers Paid includes a limited monthly Container allowance; additional active memory, CPU, disk, Worker, Durable Object, logging, and egress usage may be billed separately. Monitor usage in the Cloudflare dashboard.
+
+## Local API development
 
 ```bash
 cd backend
@@ -36,7 +40,7 @@ pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-Set `window.DOWNLOADER_API_BASE` in `api-config.js` to `http://localhost:8000` for local frontend testing.
+For local frontend testing, set `window.DOWNLOADER_API_BASE` in `public/api-config.js` to `http://localhost:8000`.
 
 ## Supported use and limitations
 
