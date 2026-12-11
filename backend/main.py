@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ipaddress
 import os
+import shutil
 import socket
 import tempfile
 from pathlib import Path
@@ -10,6 +11,7 @@ from urllib.parse import urlparse
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
 from yt_dlp import YoutubeDL
 from yt_dlp.utils import DownloadError
 
@@ -107,11 +109,14 @@ def download(url: str = Query(..., min_length=8, max_length=2048)):
             filename,
             media_type=media_type,
             filename=filename.name,
-            background=None,
+            background=BackgroundTask(shutil.rmtree, temp_dir, ignore_errors=True),
         )
     except HTTPException:
+        shutil.rmtree(temp_dir, ignore_errors=True)
         raise
     except DownloadError as exc:
+        shutil.rmtree(temp_dir, ignore_errors=True)
         raise HTTPException(422, f"Download failed: {str(exc)[:350]}")
     except Exception:
+        shutil.rmtree(temp_dir, ignore_errors=True)
         raise HTTPException(500, "The download failed. Try a different format or video.")
