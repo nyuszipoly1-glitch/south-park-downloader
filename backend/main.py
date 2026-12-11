@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import ipaddress
+import os
+import socket
+import tempfile
+from pathlib import Path
+from urllib.parse import urlparse
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from yt_dlp import YoutubeDL
+from yt_dlp.utils import DownloadError
+
+app = FastAPI(title="South Park Downloader API", version="1.0.0")
+
+origins = [item.strip() for item in os.getenv("ALLOWED_ORIGINS", "*").split(",") if item.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins if origins != ["*"] else ["*"],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
+
+def validate_url(value: str) -> str:
+    parsed = urlparse(value)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise HTTPException(400, "Enter a valid http or https video page URL.")
+    if parsed.username or parsed.password:
+        raise HTTPException(400, "URLs containing usernames or passwords are not accepted.")
+    host = parsed.hostname.lower()
+    if host in {"localhost", "localhost.localdomain"} or host.endswith(".localhost") or host.endswith(".local"):
+        raise HTTPException(400, "Local network addresses are not supported.")
+    try:
+        addresses = socket.getaddrinfo(host, None)
+        for address in addresses:
+            ip = ipaddress.ip_address(address[4][0])
+            if not ip.is_global:
+                raise HTTPException(400, "Private and local network addresses are not supported.")
+    except socket.gaierror:
+        raise HTTPException(400, "The website hostname could not be resolved.")
+    return value
+
+def ydl_options():
+    return {
+        "quiet": True,
+        "no_warnings": True,
+        "noplaylist": True,
+        "extract_flat": False,
+        "format": "best[ext=mp4]/best",
+        "socket_timeout": 20,
+        "retries": 2,
+        "ignoreerrors": False,
+        "nocheckcertificate": False,
+    }
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "service": "South Park Downloader API"}
+
+@app.get("/api/info")
+def info(url: str = Query(..., min_length=8, max_length=2048)):
+    safe_url = validate_url(url)
+    try:
+        with YoutubeDL({**ydl_options(), "skip_download": True}) as ydl:
+            data = ydl.extract_info(safe_url, download=False)
+        if not data:
+            raise HTTPException(422, "No downloadable video was found at this address.")
+        return {
+            "title": data.get("title") or "Untitled video",
+            "duration": data.get("duration"),
+            "thumbnail": data.get("thumbnail"),
+            "extractor": data.get("extractor_key") or data.get("extractor"),
+            "formats": len(data.get("formats") or []),
+            "downloadable": True,
+        }
+    except HTTPException:
+        raise
+    except DownloadError as exc:
+        raise HTTPException(422, f"Could not read this video page: {str(exc)[:350]}")
+    except Exception:
+        raise HTTPException(500, "The video could not be processed. Please try another public video page.")
+
+@app.get("/api/download")
+def download(url: str = Query(..., min_length=8, max_length=2048)):
+    safe_url = validate_url(url)
+    temp_dir = tempfile.mkdtemp(prefix="spdl-")
+    output = str(Path(temp_dir) / "%(title).120B-%(id)s.%(ext)s")
+    try:
+        options = {
+            **ydl_options(),
+            "outtmpl": output,
+            "format": "best[ext=mp4]/best",
+            "merge_output_format": "mp4",
+        }
+        with YoutubeDL(options) as ydl:
+            info_data = ydl.extract_info(safe_url, download=True)
+            filename = Path(ydl.prepare_filename(info_data))
+            if not filename.exists():
+                candidates = list(Path(temp_dir).glob("*"))
+                if not candidates:
+                    raise HTTPException(422, "The video download did not produce a file.")
+                filename = candidates[0]
+        media_type = "video/mp4" if filename.suffix.lower() == ".mp4" else "application/octet-stream"
+        return FileResponse(
+            filename,
+            media_type=media_type,
+            filename=filename.name,
+            background=None,
+        )
+    except HTTPException:
+        raise
+    except DownloadError as exc:
+        raise HTTPException(422, f"Download failed: {str(exc)[:350]}")
+    except Exception:
+        raise HTTPException(500, "The download failed. Try a different format or video.")
