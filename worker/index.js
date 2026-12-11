@@ -111,7 +111,7 @@ export default {
 
     // Apply a per-client usage guard before starting billable container work.
     const clientKey = request.headers.get("CF-Connecting-IP") || "unknown";
-    const weight = url.pathname === "/api/download" ? 4 : 1;
+    const weight = url.pathname === "/api/download" ? 2 : 1;
     const rate = await env.API_LIMITER.limit({ key: clientKey, delta: weight });
     if (!rate.success) {
       return Response.json(
