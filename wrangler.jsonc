@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "south-park-downloader-api",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-11",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "containers": [
+    {
+      "class_name": "DownloaderContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "backend": {
+          "dockerfile": "./backend/Dockerfile",
+          "build_context": "./backend"
+        }
+      },
+      "observability": {
+        "enabled": true
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DOWNLOADER",
+        "class_name": "DownloaderContainer"
+      }
+    ]
+  },
+  "exports": {
+    "DownloaderContainer": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}
