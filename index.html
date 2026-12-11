@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="api-config.js"></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -30,7 +31,7 @@
     <section class="hero">
       <div class="eyebrow"><span class="eyebrow-line"></span> YOUR VIDEO TOOLKIT</div>
       <h1>Save videos.<br><span>Keep it simple.</span></h1>
-      <p class="hero-copy">A clean place to manage direct video downloads and find official South Park episode sources.</p>
+      <p class="hero-copy">Find a public video page, check available information and save a video you are authorized to download.</p>
       <a class="primary-button" href="#downloader">Get started <span aria-hidden="true">↓</span></a>
       <div class="hero-art" aria-hidden="true">
         <div class="art-card art-card-back"></div><div class="art-card art-card-mid"></div>
@@ -41,25 +42,25 @@
 
     <section class="section downloader-section" id="downloader">
       <div class="section-heading">
-        <div><div class="eyebrow">01 / DIRECT DOWNLOAD</div><h2>Bring your own link.</h2></div>
-        <span class="section-note">For direct media files you have permission to save</span>
+        <div><div class="eyebrow">01 / VIDEO FETCHER</div><h2>Paste a video page.</h2></div>
+        <span class="section-note">For public videos you have permission to save</span>
       </div>
       <div class="download-panel">
-        <div class="panel-top"><span class="panel-icon">↓</span><div><h3>Video downloader</h3><p>Paste a direct link to a video file you are allowed to save.</p></div><span class="file-tag">MP4 · WEBM · MOV</span></div>
+        <div class="panel-top"><span class="panel-icon">↓</span><div><h3>Video downloader</h3><p>Paste a supported public video page or a direct media-file link.</p></div><span class="file-tag">MP4 · WEBM · MOV</span></div>
         <form id="download-form">
-          <label for="video-url">VIDEO URL</label>
+          <label for="video-url">VIDEO PAGE OR FILE URL</label>
           <div class="input-row">
-            <input id="video-url" type="url" placeholder="https://example.com/video.mp4" autocomplete="url" required>
-            <button class="primary-button download-button" type="submit">Check link <span>↗</span></button>
+            <input id="video-url" type="url" placeholder="https://example.com/watch?v=..." autocomplete="url" required>
+            <button class="primary-button download-button" type="submit">Fetch video <span>↗</span></button>
           </div>
-          <p class="form-hint">Use a direct media-file URL, not a streaming page or a protected video link.</p>
+          <p class="form-hint">The server checks whether the page exposes a downloadable video. DRM-protected streams and paywall bypasses are not supported.</p>
         </form>
         <div id="download-result" class="result-box" role="status" aria-live="polite" hidden></div>
       </div>
       <div class="feature-row">
-        <div class="feature"><span>01</span><div><strong>Paste a direct link</strong><p>Use a video file URL you are allowed to download.</p></div></div>
-        <div class="feature"><span>02</span><div><strong>Check compatibility</strong><p>We'll check the link format and give you a safe way to open it.</p></div></div>
-        <div class="feature"><span>03</span><div><strong>Open or save your file</strong><p>Your browser or the file host handles playback and saving.</p></div></div>
+        <div class="feature"><span>01</span><div><strong>Paste a video page</strong><p>Use a public page for a video you are allowed to save.</p></div></div>
+        <div class="feature"><span>02</span><div><strong>Fetch video details</strong><p>See the title and whether a downloadable format is available.</p></div></div>
+        <div class="feature"><span>03</span><div><strong>Download the video</strong><p>The fetcher prepares the file and sends it to your browser.</p></div></div>
       </div>
     </section>
 
