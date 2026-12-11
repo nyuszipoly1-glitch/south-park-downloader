@@ -1,32 +1,46 @@
 # South Park Downloader
 
-A responsive, dark-themed website for discovering official South Park episode sources and opening direct video files that you are authorized to download.
+A responsive website for discovering supported public video pages and downloading videos you are authorized to save.
 
-## Features
+## Website
 
-- Responsive dark interface for desktop and mobile
-- Direct video-file URL validation (MP4, WEBM, MOV, M4V, OGV)
-- Direct-link checker with clear error messages
-- One-tap open and copy-link actions
-- No account, upload, or analytics required
-- Link to the official South Park episode guide
-- Automatic GitHub Pages deployment workflow
+The static frontend is published with GitHub Pages:
+https://nyuszipoly1-glitch.github.io/south-park-downloader/
 
-## Run locally
+## Video fetcher API
 
-Open `index.html` in a browser. No build step or package installation is required.
+The frontend uses a separate FastAPI service powered by yt-dlp. GitHub Pages cannot run Python or video extraction software, so the API runs as a Docker web service.
 
-## Publish with GitHub Pages
+### Deploy the API
 
-1. Open this repository's **Settings → Pages**.
-2. Under **Build and deployment → Source**, select **GitHub Actions**.
-3. Pushes to `main` will then publish the website automatically.
-4. The public website URL will be `https://nyuszipoly1-glitch.github.io/south-park-downloader/`.
+1. Open https://dashboard.render.com/blueprints and connect this GitHub repository.
+2. Select the repository and deploy the Blueprint from `render.yaml`.
+3. Wait until the service reports healthy at `/api/health`.
+4. If Render assigns a hostname other than `https://south-park-downloader-api.onrender.com`, update `api-config.js` with the actual service URL and commit the change.
+5. The GitHub Pages workflow automatically republishes the frontend after the commit.
 
-## Download limitations
+The free Render instance may sleep when idle, so the first request can take a little while to start.
 
-This static GitHub Pages site checks whether a URL looks like a direct media file, then lets the visitor open or copy that URL. It does not proxy files or guarantee a forced download: browser security and the file host control whether playback or saving is possible. A streaming-service page is not a direct video file. The site does not host copyrighted episodes, extract protected streams, or bypass DRM, paywalls, or platform restrictions. Use only media you have permission to download.
+### Local API development
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+```
+
+Set `window.DOWNLOADER_API_BASE` in `api-config.js` to `http://localhost:8000` for local frontend testing.
+
+## Supported use and limitations
+
+- The API can inspect and download videos from public pages supported by yt-dlp, as well as direct video URLs.
+- It does not host a catalogue of South Park episodes.
+- Use it only for videos you own or have permission to save.
+- It does not bypass DRM, paywalls, login requirements, or other access controls. Some websites prohibit downloading or may change their delivery systems.
+- The service processes the supplied URL on its server. Do not submit private links or links containing access tokens.
 
 ## Disclaimer
 
-South Park and its characters are the property of their respective rights holders. This is an independent, unofficial project and is not affiliated with or endorsed by them.
+South Park and its characters are the property of their respective rights holders. This independent project is not affiliated with or endorsed by them.
