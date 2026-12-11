@@ -42,6 +42,10 @@ def validate_url(value: str) -> str:
                 raise HTTPException(400, "Private and local network addresses are not supported.")
     except socket.gaierror:
         raise HTTPException(400, "The website hostname could not be resolved.")
+    # Normalize the legacy hyphenated domain before yt-dlp sees it.
+    # Its redirect can otherwise discard the episode path and land on the homepage.
+    if host in {"south-park.de", "www.south-park.de"}:
+        return parsed._replace(netloc="www.southpark.de").geturl()
     return value
 
 def ydl_options():
