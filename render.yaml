@@ -8,4 +8,4 @@ services:
     plan: free
     envVars:
       - key: ALLOWED_ORIGINS
-        value: https://nyuszipoly1-glitch.github.io
+        value: https://south-park-downloader.pages.dev
