@@ -1,2 +1,2 @@
-// Cloudflare Workers + Containers API.
-window.DOWNLOADER_API_BASE = "https://south-park-downloader-api.nyuszipoly1.workers.dev";
+// The current frontend and API are served from the same Cloudflare Worker.
+window.DOWNLOADER_API_BASE = "";
