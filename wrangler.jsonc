@@ -40,5 +40,15 @@
       "type": "durable-object",
       "storage": "sqlite"
     }
-  }
+  },
+  "ratelimits": [
+    {
+      "name": "API_LIMITER",
+      "namespace_id": "1492650880",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    }
+  ]
 }
