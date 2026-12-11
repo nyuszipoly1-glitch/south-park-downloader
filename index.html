@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="South Park Downloader — browse episode information and download direct video files you are authorized to save.">
+  <title>South Park Downloader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="South Park Downloader home">
+      <span class="brand-mark">SP</span><span>southpark<span class="brand-light">.downloader</span></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a class="nav-link active" href="#downloader">Downloader</a>
+      <a class="nav-link" href="#episodes">Episodes</a>
+      <a class="nav-link" href="#about">About</a>
+    </nav>
+    <span class="status-pill"><i></i> Ready to go</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow"><span class="eyebrow-line"></span> YOUR VIDEO TOOLKIT</div>
+      <h1>Save videos.<br><span>Keep it simple.</span></h1>
+      <p class="hero-copy">A clean place to manage direct video downloads and find official South Park episode sources.</p>
+      <a class="primary-button" href="#downloader">Get started <span aria-hidden="true">↓</span></a>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-card art-card-back"></div><div class="art-card art-card-mid"></div>
+        <div class="art-card art-card-front"><span class="snow">✳</span><strong>SP</strong><small>VIDEO HUB</small></div>
+        <span class="spark spark-a">✦</span><span class="spark spark-b">✳</span>
+      </div>
+    </section>
+
+    <section class="section downloader-section" id="downloader">
+      <div class="section-heading">
+        <div><div class="eyebrow">01 / DIRECT DOWNLOAD</div><h2>Bring your own link.</h2></div>
+        <span class="section-note">For direct media files you have permission to save</span>
+      </div>
+      <div class="download-panel">
+        <div class="panel-top"><span class="panel-icon">↓</span><div><h3>Video downloader</h3><p>Paste a direct link to a video file.</p></div><span class="file-tag">MP4 · WEBM · MOV</span></div>
+        <form id="download-form">
+          <label for="video-url">VIDEO URL</label>
+          <div class="input-row">
+            <input id="video-url" type="url" placeholder="https://example.com/video.mp4" autocomplete="url" required>
+            <button class="primary-button download-button" type="submit">Download <span>↗</span></button>
+          </div>
+          <p class="form-hint">Use a direct media-file URL, not a streaming page or a protected video link.</p>
+        </form>
+        <div id="download-result" class="result-box" role="status" aria-live="polite" hidden></div>
+      </div>
+      <div class="feature-row">
+        <div class="feature"><span>01</span><div><strong>Paste a direct link</strong><p>Use a video file URL you are allowed to download.</p></div></div>
+        <div class="feature"><span>02</span><div><strong>Check compatibility</strong><p>We'll check the link format before opening it.</p></div></div>
+        <div class="feature"><span>03</span><div><strong>Save your file</strong><p>Your browser handles the actual download.</p></div></div>
+      </div>
+    </section>
+
+    <section class="section episodes-section" id="episodes">
+      <div class="section-heading">
+        <div><div class="eyebrow">02 / SOUTH PARK</div><h2>Find an episode.</h2></div>
+        <span class="section-note">Episode discovery · Official sources</span>
+      </div>
+      <div class="episode-card">
+        <div class="episode-art"><span class="episode-snow">✳</span><span class="episode-logo">SOUTH<br>PARK</span><span class="episode-caption">COLORADO · USA</span></div>
+        <div class="episode-info">
+          <span class="mini-label">THE OFFICIAL EPISODE GUIDE</span>
+          <h3>Every season has a story.</h3>
+          <p>Browse South Park episodes, discover season information and continue to authorized viewing options.</p>
+          <a class="outline-button" href="https://southpark.cc.com/episodes" target="_blank" rel="noopener noreferrer">Explore episodes <span>↗</span></a>
+        </div>
+      </div>
+      <p class="disclaimer">South Park and its characters are the property of their respective rights holders. This independent project is not affiliated with or endorsed by them.</p>
+    </section>
+
+    <section class="section about-section" id="about">
+      <div class="eyebrow">03 / ABOUT THIS PROJECT</div>
+      <h2>Simple by design.</h2>
+      <p>This project is an independent video-link utility and episode discovery page. It does not host video files, bypass DRM, or extract streams from streaming services.</p>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">SP</span><span>southpark<span class="brand-light">.downloader</span></span></a><span>Independent project · Made for the web</span><a href="#downloader">Back to top ↑</a></footer>
+</body>
+</html>
