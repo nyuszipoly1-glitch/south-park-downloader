@@ -17,7 +17,7 @@ The Worker is configured in `wrangler.jsonc` and is named `south-park-downloader
 
 1. In the Cloudflare dashboard, open **Workers & Pages** and create a Worker connected to this GitHub repository.
 2. Select the `main` branch and set the repository root directory to `/`.
-3. Set the build command to `npm install` and the deploy command to `npm run deploy`.
+3. Set the build command to `npm install --include=dev` and the deploy command to `npm run deploy`.
 4. Keep the Worker name as `south-park-downloader-api` (it must match `wrangler.jsonc`).
 5. Save and deploy. Workers Builds will build `backend/Dockerfile`, publish the image to Cloudflare's managed registry, and deploy the Worker and Container.
 6. Wait for the first Container to finish provisioning, then check:
