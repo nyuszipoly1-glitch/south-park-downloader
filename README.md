@@ -6,7 +6,9 @@ A responsive, dark-themed website for discovering official South Park episode so
 
 - Responsive dark interface for desktop and mobile
 - Direct video-file URL validation (MP4, WEBM, MOV, M4V, OGV)
-- Browser-based download/open handling
+- Direct-link checker with clear error messages
+- One-tap open and copy-link actions
+- No account, upload, or analytics required
 - Link to the official South Park episode guide
 - Automatic GitHub Pages deployment workflow
 
@@ -23,7 +25,7 @@ Open `index.html` in a browser. No build step or package installation is require
 
 ## Download limitations
 
-This site works with direct media-file URLs. A streaming-service page is not a direct video file, and browser security or the file host may prevent cross-origin downloads. The site does not host copyrighted episodes, extract protected streams, or bypass DRM, paywalls, or platform restrictions. Use only media you have permission to download.
+This static GitHub Pages site checks whether a URL looks like a direct media file, then lets the visitor open or copy that URL. It does not proxy files or guarantee a forced download: browser security and the file host control whether playback or saving is possible. A streaming-service page is not a direct video file. The site does not host copyrighted episodes, extract protected streams, or bypass DRM, paywalls, or platform restrictions. Use only media you have permission to download.
 
 ## Disclaimer
 
