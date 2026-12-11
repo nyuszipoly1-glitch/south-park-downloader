@@ -80,7 +80,7 @@ form.addEventListener("submit", async (event) => {
       result.hidden = false;
       result.className = "result-box";
     } else {
-      showMessage(error.message + " If this is the first request, the free hosting service may be starting up; wait a moment and retry.", "error");
+      showMessage(error.message + " If this is the first request, the Cloudflare container may be starting up; wait a moment and retry.", "error");
     }
   } finally {
     button.disabled = false;
