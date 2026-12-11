@@ -9,17 +9,22 @@ https://south-park-downloader.pages.dev
 
 ## Video fetcher API
 
-The frontend uses a separate FastAPI service powered by yt-dlp. Static hosting cannot run Python or video extraction software, so the API runs as a separate Docker web service.
+The API runs on Cloudflare Workers + Containers. A Worker routes API requests to a container running the existing FastAPI + yt-dlp backend. The container image installs FFmpeg and the Python dependencies from `backend/requirements.txt`.
 
-### Deploy the API
+### Cloudflare deployment
 
-1. Open https://dashboard.render.com/blueprints and connect this GitHub repository.
-2. Select the repository and deploy the Blueprint from `render.yaml`. The service is configured with `plan: free`; keep the compute plan set to **Free ($0/month)**.
-3. Wait until the service reports healthy at `/api/health`.
-4. If Render assigns a hostname other than `https://south-park-downloader-api.onrender.com`, update `api-config.js` with the actual service URL and commit the change.
-5. If you changed `api-config.js`, publish the updated frontend to the existing Cloudflare Pages project.
+The Worker is configured in `wrangler.jsonc` and is named `south-park-downloader-api`.
 
-The free Render instance may sleep after 15 minutes without traffic, so the first request can take about a minute to start. Render's documented Free web-service plan does not require a payment card. If the dashboard asks you to add a card or shows a $1 authorization, stop and check that you have selected the **Free** compute plan rather than a paid instance. Do not add a card just to continue.
+1. In the Cloudflare dashboard, open **Workers & Pages** and create a Worker connected to this GitHub repository.
+2. Select the `main` branch and set the repository root directory to `/`.
+3. Set the build command to `npm install` and the deploy command to `npm run deploy`.
+4. Keep the Worker name as `south-park-downloader-api` (it must match `wrangler.jsonc`).
+5. Save and deploy. Workers Builds will build `backend/Dockerfile`, publish the image to Cloudflare's managed registry, and deploy the Worker and Container.
+6. Wait for the first Container to finish provisioning, then check:
+   - `https://south-park-downloader-api.nyuszipoly1.workers.dev/healthz`
+   - `https://south-park-downloader-api.nyuszipoly1.workers.dev/api/health`
+
+The API container uses the `basic` instance size (1 GiB memory, 4 GB disk), allows outbound internet access for yt-dlp, and is configured to become inactive after 10 minutes without activity. Cloudflare Workers Paid includes a limited monthly Container allowance; additional active memory, CPU, disk, Worker, Durable Object, logging, and egress usage may be billed separately. Monitor usage in the Cloudflare dashboard.
 
 ### Local API development
 
