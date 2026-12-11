@@ -52,14 +52,16 @@ def validate_url(value: str) -> str:
     return value
 
 def ydl_options():
+    # Do not impose a format selector during metadata extraction. Some extractors
+    # expose formats that differ from the generic MP4-only preference.
     return {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
         "extract_flat": False,
-        "format": "best[ext=mp4]/best",
-        "socket_timeout": 20,
-        "retries": 2,
+        "socket_timeout": 30,
+        "retries": 3,
+        "fragment_retries": 3,
         "ignoreerrors": False,
         "nocheckcertificate": False,
     }
@@ -76,13 +78,14 @@ def info(url: str = Query(..., min_length=8, max_length=2048)):
             data = ydl.extract_info(safe_url, download=False)
         if not data:
             raise HTTPException(422, "No downloadable video was found at this address.")
+        formats = data.get("formats") or []
         return {
             "title": data.get("title") or "Untitled video",
             "duration": data.get("duration"),
             "thumbnail": data.get("thumbnail"),
             "extractor": data.get("extractor_key") or data.get("extractor"),
-            "formats": len(data.get("formats") or []),
-            "downloadable": True,
+            "formats": len(formats),
+            "downloadable": any(item.get("url") for item in formats) or bool(data.get("url")),
         }
     except HTTPException:
         raise
@@ -100,7 +103,9 @@ def download(url: str = Query(..., min_length=8, max_length=2048)):
         options = {
             **ydl_options(),
             "outtmpl": output,
-            "format": "best[ext=mp4]/best",
+            # Prefer a combined video+audio download, then fall back to any
+            # single-file format the extractor actually makes available.
+            "format": "bv*+ba/b",
             "merge_output_format": "mp4",
         }
         with YoutubeDL(options) as ydl:
