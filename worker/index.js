@@ -67,18 +67,48 @@ export class DownloaderContainer extends DurableObject {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    // Serve the static site from the Worker Assets binding.
+    if (!url.pathname.startsWith("/api/") && url.pathname !== "/healthz") {
+      return env.ASSETS.fetch(request);
+    }
+
     if (url.pathname === "/healthz") {
       return Response.json({ ok: true, service: "South Park Downloader API gateway" });
     }
-    if (!url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+
     if (!["GET", "OPTIONS"].includes(request.method)) {
-      return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, OPTIONS" } });
+      return Response.json({ detail: "Method not allowed" }, {
+        status: 405,
+        headers: { Allow: "GET, OPTIONS" },
+      });
     }
+
+    if (request.method === "OPTIONS") {
+      const origin = request.headers.get("Origin") || "";
+      const allowed = origin === "https://south-park-downloader-api.nyuszipoly1.workers.dev" ||
+        origin === "https://south-park-downloader.pages.dev";
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": allowed ? origin : "null",
+          "Access-Control-Allow-Methods": "GET, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Access-Control-Max-Age": "86400",
+          "Vary": "Origin",
+        },
+      });
+    }
+
     const backend = env.DOWNLOADER.getByName("primary");
-    try { return await backend.fetch(request); }
-    catch (error) {
+    try {
+      return await backend.fetch(request);
+    } catch (error) {
       console.error("Downloader request failed:", error);
-      return Response.json({ detail: "The video service is starting or temporarily unavailable. Please retry shortly." }, { status: 503 });
+      return Response.json(
+        { detail: "The video service is starting or temporarily unavailable. Please retry shortly." },
+        { status: 503 },
+      );
     }
   },
 };
