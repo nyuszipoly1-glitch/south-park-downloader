@@ -46,7 +46,7 @@
       "name": "API_LIMITER",
       "namespace_id": "1492650880",
       "simple": {
-        "limit": 12,
+        "limit": 30,
         "period": 60
       }
     }
