@@ -9,7 +9,7 @@ https://south-park-downloader.pages.dev
 
 ## Video fetcher API
 
-The frontend uses a separate FastAPI service powered by yt-dlp. GitHub Pages cannot run Python or video extraction software, so the API runs as a Docker web service.
+The frontend uses a separate FastAPI service powered by yt-dlp. Static hosting cannot run Python or video extraction software, so the API runs as a separate Docker web service.
 
 ### Deploy the API
 
