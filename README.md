@@ -28,7 +28,7 @@ Cloudflare Workers Builds is connected to this repository's `main` branch. Chang
 
 Workers Builds builds `backend/Dockerfile`, publishes the image to Cloudflare's managed registry, and deploys the Worker and Container.
 
-The API container uses the `basic` instance size (1 GiB memory, 4 GB disk), allows outbound internet access for yt-dlp, and becomes inactive after 10 minutes without activity. Cloudflare Workers Paid includes a limited monthly Container allowance; additional active memory, CPU, disk, Worker, Durable Object, logging, and egress usage may be billed separately. Monitor usage in the Cloudflare dashboard.
+The API container uses the `basic` instance size (1 GiB memory, 4 GB disk), allows outbound internet access for yt-dlp, and becomes inactive after 10 minutes without activity. The Worker also applies a per-client approximate rate limit of 12 units per minute; video downloads consume four units and metadata lookups consume one. Cloudflare Workers Paid includes a limited monthly Container allowance; additional active memory, CPU, disk, Worker, Durable Object, logging, and egress usage may be billed separately. Monitor usage in the Cloudflare dashboard.
 
 ## Local API development
 
