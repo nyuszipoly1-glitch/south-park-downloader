@@ -100,10 +100,10 @@ def download(url: str = Query(..., min_length=8, max_length=2048)):
             info_data = ydl.extract_info(safe_url, download=True)
             filename = Path(ydl.prepare_filename(info_data))
             if not filename.exists():
-                candidates = list(Path(temp_dir).glob("*"))
+                candidates = [item for item in Path(temp_dir).glob("*") if item.is_file()]
                 if not candidates:
                     raise HTTPException(422, "The video download did not produce a file.")
-                filename = candidates[0]
+                filename = max(candidates, key=lambda item: item.stat().st_size)
         media_type = "video/mp4" if filename.suffix.lower() == ".mp4" else "application/octet-stream"
         return FileResponse(
             filename,
