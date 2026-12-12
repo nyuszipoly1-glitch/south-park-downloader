@@ -14,7 +14,7 @@
   },
   "containers": [
     {
-      "class_name": "DownloaderContainer",
+      "class_name": "DownloaderContainerV2",
       "scheduling_policy": "durable_object",
       "images": {
         "backend": {
@@ -31,12 +31,18 @@
     "bindings": [
       {
         "name": "DOWNLOADER",
-        "class_name": "DownloaderContainer"
+        "class_name": "DownloaderContainerV2"
       }
     ]
   },
+  "migrations": [
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["DownloaderContainerV2"]
+    }
+  ],
   "exports": {
-    "DownloaderContainer": {
+    "DownloaderContainerV2": {
       "type": "durable-object",
       "storage": "sqlite"
     }
