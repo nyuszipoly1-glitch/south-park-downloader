@@ -3,3 +3,16 @@
 @media(max-width:760px){.topbar{height:68px;padding:0 5%}.topbar nav{gap:15px}.nav-link{font-size:11px}.status-pill{display:none}.hero{padding:75px 7% 80px;min-height:570px}.hero h1{font-size:60px;letter-spacing:-3.5px}.hero-art{right:7%;top:330px;transform:scale(.62) rotate(-7deg);transform-origin:top right;opacity:.8}.hero-copy{max-width:340px}.section{padding:55px 6%}.section-heading{align-items:flex-start;gap:15px;flex-direction:column}.section-heading h2,.about-section h2{font-size:29px}.download-panel{padding:19px}.panel-top{flex-wrap:wrap}.file-tag{display:none}.input-row{flex-direction:column}.download-button{width:100%}.feature-row{grid-template-columns:1fr;gap:19px}.episode-card{grid-template-columns:1fr}.episode-art{min-height:190px}.episode-info{padding:27px}.episode-info h3{font-size:22px}footer{padding:22px 6%;gap:15px;flex-wrap:wrap}footer>span{order:3;width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 .result-box>p{margin:0;line-height:1.7}.result-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.result-actions .outline-button{margin:0}.copy-button{border:1px solid #555660;border-radius:7px;background:transparent;color:var(--text);padding:11px 14px;font:700 11px "DM Sans",sans-serif;cursor:pointer}.copy-button:hover{border-color:var(--lime)}.result-note{margin-top:12px!important;color:var(--muted);font-size:11px}
+.download-progress{margin-top:16px;padding:15px;background:#191a20;border:1px solid rgba(255,255,255,.09);border-radius:9px}
+.progress-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px}
+.progress-heading strong{color:#f4f3f0;font-weight:700}
+.progress-heading span{color:#c8f169;font-variant-numeric:tabular-nums;font-weight:700}
+.progress-track{height:8px;margin-top:12px;background:#30313a;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:#c8f169;border-radius:20px;transition:width .25s ease}
+.progress-fill.indeterminate{width:28%;animation:progress-slide 1.15s ease-in-out infinite alternate}
+.progress-meta{margin:10px 0 0!important;color:#d0d0d6;font-size:11px;font-variant-numeric:tabular-nums}
+.progress-sub{margin:3px 0 0!important;color:#858690;font-size:10px}
+.progress-error{border-color:#a84b5b}
+.progress-error .progress-heading span{color:#ffabb5}
+@keyframes progress-slide{from{transform:translateX(0)}to{transform:translateX(255%)}}
+@media(prefers-reduced-motion:reduce){.progress-fill.indeterminate{animation:none;width:55%}}
