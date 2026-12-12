@@ -64,10 +64,15 @@ export default {
       const allowed = origin === "https://south-park-downloader-api.nyuszipoly1.workers.dev" || origin === "https://south-park-downloader.pages.dev";
       return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": allowed ? origin : "null", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400", "Vary": "Origin" } });
     }
-    const clientKey = request.headers.get("CF-Connecting-IP") || "unknown";
-    const weight = url.pathname.includes("/download") ? 2 : 1;
-    const rate = await env.API_LIMITER.limit({ key: clientKey, delta: weight });
-    if (!rate.success) return Response.json({ detail: "Too many requests. Please wait a minute before trying again." }, { status: 429, headers: { "Retry-After": "60" } });
+    // Progress polling is deliberately exempt: a legitimate long download may
+    // need many status checks. Creation and file retrieval remain rate limited.
+    const isProgressPoll = /^\\/api\\/download-jobs\\/[a-f0-9]{32}$/.test(url.pathname);
+    if (!isProgressPoll) {
+      const clientKey = request.headers.get("CF-Connecting-IP") || "unknown";
+      const weight = url.pathname.includes("/download") ? 2 : 1;
+      const rate = await env.API_LIMITER.limit({ key: clientKey, delta: weight });
+      if (!rate.success) return Response.json({ detail: "Too many requests. Please wait a minute before trying again." }, { status: 429, headers: { "Retry-After": "60" } });
+    }
     const backend = env.DOWNLOADER.getByName("primary");
     try {
       return await backend.fetch(request);
