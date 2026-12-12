@@ -145,21 +145,28 @@ async function startDownload(url, data, button, actions) {
     if (match) {
       try { filename = decodeURIComponent(match[1] || match[2]); } catch { filename = match[2] || filename; }
     }
+    // Avoid a synthetic click after the asynchronous transfer: iOS browsers
+    // can discard it once the original user activation has expired.
     const saveLink = document.createElement("a");
+    saveLink.className = "outline-button";
     saveLink.href = objectUrl;
     saveLink.download = filename;
-    saveLink.style.display = "none";
-    document.body.append(saveLink);
-    saveLink.click();
-    saveLink.remove();
+    saveLink.textContent = /iPad|iPhone|iPod/.test(navigator.userAgent)
+      ? "Open video to save ↗"
+      : "Save video to device ↓";
+    saveLink.setAttribute("aria-label", "Save " + filename);
+    actions.append(saveLink);
     ui.phase.textContent = "Your video is ready";
     ui.percent.textContent = "100%";
     ui.fill.classList.remove("indeterminate");
     ui.fill.style.width = "100%";
     ui.meta.textContent = formatBytes(blob.size) + " · Transfer complete";
-    ui.sub.textContent = "If your browser opens a preview instead, use Share → Save to Files.";
+    ui.sub.textContent = /iPad|iPhone|iPod/.test(navigator.userAgent)
+      ? "Tap “Open video to save”, then use Share → Save to Files."
+      : "Tap “Save video to device” to save the finished file.";
     button.textContent = "Download again ↓";
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+    // Keep the object URL alive while the user opens the share/save sheet.
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 10 * 60 * 1000);
   } catch (error) {
     ui.phase.textContent = "Download stopped";
     ui.percent.textContent = "!";
