@@ -83,27 +83,6 @@ function updateProgress(ui, job) {
     ui.sub.textContent = "If the source is slow, this step may take a little while.";
   }
 }
-async function readFileWithProgress(response, ui) {
-  const total = Number(response.headers.get("Content-Length")) || 0;
-  if (!response.body) return await response.blob();
-  const reader = response.body.getReader();
-  const chunks = [];
-  let received = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.byteLength;
-    const p = total ? Math.min(100, received * 100 / total) : null;
-    ui.phase.textContent = "Saving to your device";
-    ui.percent.textContent = p == null ? formatBytes(received) : Math.round(p) + "%";
-    ui.fill.classList.toggle("indeterminate", p == null);
-    ui.fill.style.width = p == null ? "28%" : p + "%";
-    ui.meta.textContent = formatBytes(received) + (total ? " of " + formatBytes(total) : " received");
-    ui.sub.textContent = "Keep this page open until the transfer finishes.";
-  }
-  return new Blob(chunks, { type: response.headers.get("Content-Type") || "application/octet-stream" });
-}
 async function startDownload(url, data, button, actions) {
   if (activeDownload) return;
   activeDownload = true;
@@ -132,41 +111,20 @@ async function startDownload(url, data, button, actions) {
       if (job.status === "error") throw new Error(job.error || "The download failed.");
       await new Promise(resolve => { pollTimer = setTimeout(resolve, 1100); });
     }
-    const fileResponse = await fetch(API_BASE + "/api/download-jobs/" + encodeURIComponent(jobId) + "/file");
-    if (!fileResponse.ok) {
-      const errorData = await fileResponse.json().catch(() => ({}));
-      throw new Error(errorData.detail || "The prepared file could not be retrieved.");
-    }
-    const blob = await readFileWithProgress(fileResponse, ui);
-    const objectUrl = URL.createObjectURL(blob);
-    const disposition = fileResponse.headers.get("Content-Disposition") || "";
-    const match = disposition.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
-    let filename = (data.title || "video") + ".mp4";
-    if (match) {
-      try { filename = decodeURIComponent(match[1] || match[2]); } catch { filename = match[2] || filename; }
-    }
-    // Avoid a synthetic click after the asynchronous transfer: iOS browsers
-    // can discard it once the original user activation has expired.
+    const fileUrl = API_BASE + "/api/download-jobs/" + encodeURIComponent(jobId) + "/file";
     const saveLink = document.createElement("a");
     saveLink.className = "outline-button";
-    saveLink.href = objectUrl;
-    saveLink.download = filename;
-    saveLink.textContent = /iPad|iPhone|iPod/.test(navigator.userAgent)
-      ? "Open video to save ↗"
-      : "Save video to device ↓";
-    saveLink.setAttribute("aria-label", "Save " + filename);
+    saveLink.href = fileUrl;
+    saveLink.textContent = "Download file ↓";
+    saveLink.setAttribute("aria-label", "Download the finished video file");
     actions.append(saveLink);
     ui.phase.textContent = "Your video is ready";
     ui.percent.textContent = "100%";
     ui.fill.classList.remove("indeterminate");
     ui.fill.style.width = "100%";
-    ui.meta.textContent = formatBytes(blob.size) + " · Transfer complete";
-    ui.sub.textContent = /iPad|iPhone|iPod/.test(navigator.userAgent)
-      ? "Tap “Open video to save”, then use Share → Save to Files."
-      : "Tap “Save video to device” to save the finished file.";
-    button.textContent = "Download again ↓";
-    // Keep the object URL alive while the user opens the share/save sheet.
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 10 * 60 * 1000);
+    ui.meta.textContent = "The video is ready on the server.";
+    ui.sub.textContent = "Tap “Download file”. Your iPhone should show its normal file-download prompt.";
+    button.textContent = "Prepare another download ↓";
   } catch (error) {
     ui.phase.textContent = "Download stopped";
     ui.percent.textContent = "!";
