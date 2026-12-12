@@ -4,7 +4,9 @@ const PORT = 8000;
 const INACTIVITY_TIMEOUT_MS = 10 * 60 * 1000;
 const FRONTEND_ORIGIN = "https://south-park-downloader-api.nyuszipoly1.workers.dev,https://south-park-downloader.pages.dev";
 
-export class DownloaderContainer extends DurableObject {
+// V2 intentionally creates a fresh Durable Object namespace so existing
+// actors cannot keep forwarding requests to an older container image.
+export class DownloaderContainerV2 extends DurableObject {
   starting;
   monitoring;
   constructor(ctx, env) {
@@ -64,8 +66,6 @@ export default {
       const allowed = origin === "https://south-park-downloader-api.nyuszipoly1.workers.dev" || origin === "https://south-park-downloader.pages.dev";
       return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": allowed ? origin : "null", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400", "Vary": "Origin" } });
     }
-    // Progress polling is deliberately exempt: a legitimate long download may
-    // need many status checks. Creation and file retrieval remain rate limited.
     const isProgressPoll = url.pathname.startsWith("/api/download-jobs/") && !url.pathname.endsWith("/file");
     if (!isProgressPoll) {
       const clientKey = request.headers.get("CF-Connecting-IP") || "unknown";
