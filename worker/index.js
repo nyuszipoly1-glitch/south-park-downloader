@@ -66,7 +66,7 @@ export default {
     }
     // Progress polling is deliberately exempt: a legitimate long download may
     // need many status checks. Creation and file retrieval remain rate limited.
-    const isProgressPoll = /^\\/api\\/download-jobs\\/[a-f0-9]{32}$/.test(url.pathname);
+    const isProgressPoll = url.pathname.startsWith("/api/download-jobs/") && !url.pathname.endsWith("/file");
     if (!isProgressPoll) {
       const clientKey = request.headers.get("CF-Connecting-IP") || "unknown";
       const weight = url.pathname.includes("/download") ? 2 : 1;
