@@ -35,12 +35,12 @@
       }
     ]
   },
-  "migrations": [
-    {
-      "tag": "v2",
-      "new_sqlite_classes": ["DownloaderContainerV2"]
+  "exports": {
+    "DownloaderContainerV2": {
+      "type": "durable-object",
+      "storage": "sqlite"
     }
-  ],
+  },
   "ratelimits": [
     {
       "name": "API_LIMITER",
